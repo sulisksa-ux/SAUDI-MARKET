@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحلل الذكي للأسهم السعودية</title>
+<style>
+:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif;background:#0b1220;color:#e8eef8}
+body{margin:0;padding:24px}.wrap{max-width:1180px;margin:auto}
+header,.panel{background:#121d30;border:1px solid #263750;border-radius:16px;padding:20px;margin-bottom:16px}
+h1{margin:0 0 8px;font-size:25px}.muted{color:#9fb0c8}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#0d1728;border-radius:12px;padding:15px}.stat b{display:block;font-size:20px;margin-top:8px}
+button{background:#167d68;color:white;border:0;border-radius:9px;padding:10px 15px;cursor:pointer;font-size:14px}
+input,select{background:#0b1220;border:1px solid #344963;color:white;padding:10px;border-radius:9px;margin:4px}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:11px;border-bottom:1px solid #263750;text-align:right}th{color:#9fb0c8}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#09111e;padding:14px;border-radius:10px;direction:ltr;text-align:left}
+.ok{color:#65d6a5}.warn{color:#f3c66b}.small{font-size:12px}
+</style></head>
+<body><div class="wrap">
+<header><div class="muted">SAUDI MARKET INTELLIGENCE · TASI</div><h1>المحلل الذكي للأسهم السعودية</h1>
+<div class="muted">منصة محلية للتحليل فقط — لا تنفذ أوامر شراء أو بيع.</div></header>
+<div class="grid">
+<div class="stat">حالة الخادم<b id="api">جارٍ الفحص...</b></div>
+<div class="stat">قاعدة البيانات<b id="db">جارٍ الفحص...</b></div>
+<div class="stat">شركات السوق الرئيسي<b id="count">—</b></div>
+<div class="stat">مفتاح مزود البيانات<b id="key">جارٍ الفحص...</b></div>
+</div>
+<section class="panel"><h2>دليل شركات السوق الرئيسي</h2>
+<div class="toolbar">
+<input id="q" placeholder="ابحث بالاسم أو الرمز..." aria-label="بحث الشركات">
+<select id="sector"><option value="">كل القطاعات</option></select>
+<button onclick="loadCompanies()">بحث</button>
+<button onclick="loadCompanies(true)">تحديث القائمة</button>
+</div>
+<div class="small muted" id="catalogNote">القائمة تُحمّل من قاعدة البيانات المحلية. أضف ملف CSV الرسمي لتعبئة القائمة الكاملة.</div>
+<div style="overflow:auto"><table><thead><tr><th>الرمز</th><th>اسم الشركة</th><th>القطاع</th><th>السوق</th><th>الحالة</th></tr></thead><tbody id="companies"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+<div id="paging" class="toolbar"></div>
+</section>
+<section class="panel"><h2>اختبار مزود البيانات</h2>
+<div class="toolbar"><input id="symbol" value="2222" aria-label="رمز السهم"><button onclick="getQuote()">جلب سعر سهم</button><button onclick="getSummary()">ملخص السوق</button></div>
+<pre id="result">لم يتم تنفيذ أي طلب بعد.</pre></section>
+<section class="panel"><h2>حالة التحليل</h2><div id="readiness" class="muted">جارٍ التحميل...</div></section>
+</div>
+<script>
+const api='http://127.0.0.1:8093';let offset=0,limit=50;
+async function load(){
+ try{let r=await fetch(api+'/health');let d=await r.json();document.getElementById('api').innerHTML='<span class="ok">يعمل</span>';document.getElementById('db').innerHTML='<span class="ok">'+d.database+'</span>';}
+ catch(e){document.getElementById('api').innerHTML='<span class="warn">غير متصل</span>';document.getElementById('db').textContent='غير متاح';}
+ try{let r=await fetch(api+'/api/config/status');let d=await r.json();document.getElementById('key').textContent=d.api_key_configured?'مضاف':'غير مضاف';}catch(e){}
+ try{let r=await fetch(api+'/api/analysis/readiness');let d=await r.json();document.getElementById('count').textContent=d.main_market_companies_loaded;document.getElementById('readiness').textContent=d.message;}catch(e){}
+ await loadSectors();await loadCompanies();
+}
+async function loadSectors(){try{let r=await fetch(api+'/api/sectors');let d=await r.json();let el=document.getElementById('sector');el.innerHTML='<option value="">كل القطاعات</option>'+d.items.map(x=>`<option>${esc(x.sector)}</option>`).join('');}catch(e){}}
+async function loadCompanies(reset=false){if(reset)offset=0;let q=encodeURIComponent(document.getElementById('q').value.trim()),s=encodeURIComponent(document.getElementById('sector').value);let r=await fetch(`${api}/api/companies?q=${q}&sector=${s}&limit=${limit}&offset=${offset}`);let d=await r.json();document.getElementById('count').textContent=d.total;let body=document.getElementById('companies');body.innerHTML=d.items.length?d.items.map(x=>`<tr><td>${esc(x.symbol)}</td><td>${esc(x.name_ar||x.name_en||'—')}</td><td>${esc(x.sector||'—')}</td><td>${esc(x.market)}</td><td>${esc(x.listing_status)}</td></tr>`).join(''):'<tr><td colspan="5">لا توجد شركات مطابقة. أضف ملف القائمة الرسمي.</td></tr>';document.getElementById('paging').innerHTML=`<span class="muted">إجمالي النتائج: ${d.total}</span><button ${offset===0?'disabled':''} onclick="offset=Math.max(0,offset-limit);loadCompanies()">السابق</button><button ${offset+limit>=d.total?'disabled':''} onclick="offset+=limit;loadCompanies()">التالي</button>`;}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function request(path){let el=document.getElementById('result');el.textContent='جارٍ الاتصال...';try{let r=await fetch(api+path);let d=await r.json();el.textContent=JSON.stringify(d,null,2);}catch(e){el.textContent='تعذر الاتصال: '+e.message;}}
+function getQuote(){request('/api/provider/quote/'+encodeURIComponent(document.getElementById('symbol').value.trim()));}
+function getSummary(){request('/api/provider/market-summary');}
+load();
+</script></body></html>
