@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 
-from main import validate_symbol
+from validation import validate_symbol
 
 
 def test_valid_tadawul_symbol():
