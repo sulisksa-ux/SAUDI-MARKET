@@ -58,7 +58,9 @@ def calculate_indicators(frame: pd.DataFrame) -> pd.DataFrame:
     delta = close.diff()
     gain = delta.clip(lower=0).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
     loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
-    d["rsi14"] = 100 * gain / (gain + loss).replace(0, float("nan"))
+    rsi = 100 * gain / (gain + loss).replace(0, float("nan"))
+    rsi = rsi.mask((gain + loss) == 0, 50.0).mask((loss == 0) & (gain > 0), 100.0)
+    d["rsi14"] = rsi
 
     previous_close = close.shift(1)
     true_range = pd.concat(
