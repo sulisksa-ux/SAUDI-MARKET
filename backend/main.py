@@ -316,6 +316,76 @@ def sync_daily_history(
             "is_delayed": delayed, "note": "Existing database rows were upserted, not deleted."}
 
 
+@app.post("/api/admin/companies/sync-provider")
+def sync_provider_companies(
+    market: str = Query(default="TASI", pattern="^(TASI|NOMU)$"),
+    admin_token: str = Header(default="", alias="X-Admin-Token"),
+):
+    """Import the provider's current listed-company directory; never delete local rows."""
+    if not IMPORT_TOKEN or admin_token != IMPORT_TOKEN:
+        raise HTTPException(status_code=403, detail="This operation is not authorized.")
+    imported = 0
+    offset = 0
+    page_size = 500
+    while True:
+        page = provider_call("companies", market=market, limit=page_size, offset=offset)
+        rows = page.get("results") or page.get("items") or page.get("companies") or []
+        if not rows:
+            break
+        mapped = []
+        for item in rows:
+            symbol = str(item.get("symbol") or "").strip()
+            if not symbol.isdigit():
+                continue
+            mapped.append((
+                symbol,
+                item.get("name_ar") or item.get("name") or None,
+                item.get("name_en") or item.get("english_name") or item.get("name") or None,
+                item.get("sector") or item.get("sector_name") or "غير مصنف",
+                "Main Market" if market == "TASI" else "Nomu",
+                item.get("status") or item.get("listing_status") or "listed",
+            ))
+        if mapped:
+            with db_connect() as conn:
+                with conn.cursor() as cur:
+                    cur.executemany("""
+                        INSERT INTO companies
+                            (symbol, name_ar, name_en, sector, market, listing_status, source, updated_at)
+                        VALUES (%s,%s,%s,%s,%s,%s,'SAHMK company directory',NOW())
+                        ON CONFLICT (symbol) DO UPDATE SET
+                            name_ar=COALESCE(EXCLUDED.name_ar, companies.name_ar),
+                            name_en=COALESCE(EXCLUDED.name_en, companies.name_en),
+                            sector=COALESCE(NULLIF(EXCLUDED.sector, 'غير مصنف'), companies.sector),
+                            market=EXCLUDED.market,
+                            listing_status=EXCLUDED.listing_status,
+                            source='SAHMK company directory',
+                            updated_at=NOW()
+                    """, mapped)
+            imported += len(mapped)
+        if len(rows) < page_size:
+            break
+        offset += page_size
+    return {"ok": True, "market": market, "imported_or_updated": imported,
+            "note": "Local companies not returned by the provider were retained."}
+
+
+@app.get("/api/prices/{symbol}")
+def local_daily_prices(
+    symbol: str,
+    limit: int = Query(default=250, ge=1, le=2000),
+):
+    validate_symbol(symbol)
+    with db_connect() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute("""
+                SELECT trade_date, open, high, low, close, volume, source, is_delayed
+                FROM daily_prices WHERE symbol=%s
+                ORDER BY trade_date DESC LIMIT %s
+            """, (symbol, limit))
+            rows = cur.fetchall()
+    return {"symbol": symbol, "count": len(rows), "items": rows}
+
+
 @app.get("/api/analysis/readiness")
 def analysis_readiness():
     with db_connect() as conn:
