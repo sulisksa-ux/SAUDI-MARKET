@@ -1,0 +1,29 @@
+name: SAUDI-MARKET CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install -r backend/requirements-dev.txt
+      - name: Compile backend
+        working-directory: backend
+        run: python -m py_compile main.py
+      - name: Run tests
+        working-directory: backend
+        run: pytest -q
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
