@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-saudi_market}
       POSTGRES_USER: ${POSTGRES_USER:-saudi_market}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in local .env}
       TZ: Asia/Riyadh
     volumes:
       - saudi_market_db_data:/var/lib/postgresql/data
@@ -25,9 +25,13 @@ services:
     container_name: saudi_market_api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-saudi_market}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-saudi_market}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-saudi_market}
+      DB_USER: ${POSTGRES_USER:-saudi_market}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in local .env}
       SAHMK_API_KEY: ${SAHMK_API_KEY:-}
-      SAHMK_BASE_URL: https://api.sahmk.sa/api/v1
+      SAHMK_BASE_URL: ${SAHMK_BASE_URL:-https://api.sahmk.sa/api/v1}
       COMPANY_IMPORT_TOKEN: ${COMPANY_IMPORT_TOKEN:-}
       TZ: Asia/Riyadh
     ports:
@@ -45,12 +49,15 @@ services:
       - "127.0.0.1:8092:80"
     volumes:
       - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on: [api]
     networks: [saudi_market_net]
 
 volumes:
   saudi_market_db_data:
+    name: saudi_market_db_data
 
 networks:
   saudi_market_net:
+    name: saudi-market_saudi_market_net
     driver: bridge
