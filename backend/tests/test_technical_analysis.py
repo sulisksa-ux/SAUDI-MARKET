@@ -107,3 +107,18 @@ def test_recent_backtest_window_is_applied_after_indicator_warmup():
 def test_position_weight_caps_at_maximum():
     from technical_analysis import MAX_POSITION_WEIGHT
     assert position_weight(100, 0.001) == MAX_POSITION_WEIGHT
+
+
+def test_backtest_uses_requested_initial_capital_and_reports_equity():
+    frame = prepare_ohlcv(sample_bars().to_dict("records"))
+    result = run_backtest(frame, initial_capital=10_000)
+    assert result["initial_capital"] == 10_000
+    assert result["final_equity"] > 0
+    assert result["cash_balance"] >= 0
+    assert result["profit_loss"] == pytest.approx(result["final_equity"] - 10_000, abs=0.01)
+
+
+def test_backtest_rejects_non_positive_initial_capital():
+    frame = prepare_ohlcv(sample_bars().to_dict("records"))
+    with pytest.raises(AnalysisDataError):
+        run_backtest(frame, initial_capital=0)
