@@ -74,7 +74,8 @@ input,select{background:#091625;color:var(--text);border:1px solid var(--line);b
 <script>
 const $=id=>document.getElementById(id);const money=v=>Number(v||0).toLocaleString('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2});const integer=v=>Number(v||0).toLocaleString('ar-SA');const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fmtTime=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'});};
 let offset=0,limit=50,total=0,selectedQuote=null,selectedSymbol='1010';
-let portfolio=loadPortfolio();\nlet lastQuoteBySymbol=portfolio.quotes||{};
+let portfolio=loadPortfolio();
+let lastQuoteBySymbol=portfolio.quotes||{};
 function loadPortfolio(){try{const p=JSON.parse(localStorage.getItem('saudiMarketPaperPortfolio')||'null');if(p&&Number.isFinite(p.cash)&&p.holdings&&Array.isArray(p.trades))return p;}catch(e){}return {cash:10000,holdings:{},trades:[]};}
 function savePortfolio(){try{localStorage.setItem('saudiMarketPaperPortfolio',JSON.stringify(portfolio));}catch(e){$('orderHint').textContent='تعذر حفظ المحفظة في هذا المتصفح.';}renderPortfolio();}
 async function api(path){const r=await fetch(path,{headers:{Accept:'application/json'}});let d;try{d=await r.json();}catch(e){d={detail:'استجابة غير مفهومة من الخادم'};}if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d;}
