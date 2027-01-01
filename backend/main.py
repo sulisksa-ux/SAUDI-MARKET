@@ -448,13 +448,14 @@ def technical_backtest(
     symbol: str,
     limit: int = Query(default=2000, ge=250, le=2000),
     cost_bps: float = Query(default=18, ge=0, le=500),
+    capital: float = Query(default=10000, gt=0, le=100000000),
 ):
     """Run a historical simulation on local daily bars; no broker interaction."""
     validate_symbol(symbol)
     rows = load_local_ohlcv(symbol, limit)
     try:
         frame = prepare_ohlcv(rows)
-        result = run_backtest(frame, cost_per_side=cost_bps / 10000)
+        result = run_backtest(frame, cost_per_side=cost_bps / 10000, initial_capital=capital)
     except AnalysisDataError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     return {
