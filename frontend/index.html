@@ -13,6 +13,27 @@
 input,select{background:#091625;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:40px;font:inherit}input{min-width:170px}button{background:#1d4163;color:white;border:1px solid #315a7e;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}button:hover{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#176b52;border-color:#278b6c}.danger{background:#6d3037;border-color:#9c4850}.subtle{background:#15273a}.small{font-size:12px}.notice{background:#17283a;border:1px solid #334a60;border-radius:10px;padding:11px 13px;color:#c1d0df;font-size:12px;margin:10px 0}
 .columns{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:11px 9px;border-bottom:1px solid #23374c;text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:500;font-size:12px}tbody tr:hover{background:#15283c}tbody tr.selected{background:#17334b}.symbol{font-weight:bold;color:#9ec8ff}.pricebox{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.mini{background:#0a1828;border:1px solid var(--line);border-radius:10px;padding:11px}.mini span{display:block;color:var(--muted);font-size:11px}.mini b{display:block;margin-top:3px;font-size:16px}.orderrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.orderrow input{width:110px;min-width:90px}.holding{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #23374c}.empty{color:var(--muted);padding:16px;text-align:center}.foot{color:var(--muted);font-size:11px;text-align:center;padding:16px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:12px}.grid{gap:8px}.stat{padding:12px}.stat strong{font-size:19px}.brand h1{font-size:22px}.pricebox{grid-template-columns:repeat(2,1fr)}}
+
+.crypto-panel{border:1px solid #31536d;background:linear-gradient(145deg,#10263a,#0b1b2b);border-radius:16px;padding:18px;margin:16px 0}
+.crypto-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.crypto-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.coin-card{background:#0a1828;border:1px solid #294158;border-radius:12px;padding:12px;min-width:0}
+.coin-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.coin-name{font-weight:bold}.coin-symbol{color:var(--muted);font-size:11px}
+.coin-price{font-size:21px;font-weight:bold;margin:8px 0 2px;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.coin-change{font-size:12px;font-weight:bold}.coin-wave{width:100%;height:45px;display:block;margin:8px 0}
+.coin-wave polyline{fill:none;stroke:var(--green);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.coin-wave.down polyline{stroke:var(--red)}
+.coin-wave.flat polyline{stroke:var(--gold)}
+.coin-momentum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.wave-tag{border-radius:20px;padding:3px 8px;background:#173b31;color:#78e2b6}
+.wave-tag.down{background:#46262c;color:#ff9b9b}.wave-tag.flat{background:#40351f;color:#f1cf83}
+.crypto-foot{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.7}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:6px;box-shadow:0 0 9px #28c58a}
+.live-dot.off{background:var(--red);box-shadow:none}
+@media(max-width:900px){.crypto-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.crypto-panel{padding:12px}.crypto-grid{gap:7px}.coin-card{padding:9px}.coin-price{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -28,6 +49,24 @@ input,select{background:#091625;color:var(--text);border:1px solid var(--line);b
  <div class="stat"><span>الأسهم المرتفعة / المنخفضة</span><strong id="breadth">—</strong><span id="marketTime">وقت التحديث —</span></div>
 </section>
 <div class="toolbar" style="justify-content:flex-start"><button class="subtle" id="refreshSummary">تحديث ملخص السوق</button><span class="small muted">يتم جلب ملخص واحد عند الطلب، دون تحديث تلقائي متكرر.</span></div><div class="notice" id="delayNotice">يتم عرض حالة تأخير البيانات كما يحددها مزود السوق.</div>
+
+<section class="crypto-panel" aria-label="رادار العملات الرقمية">
+ <div class="crypto-head">
+  <div><div class="eyebrow">CRYPTO MARKET · LIVE STREAM</div><h2 style="margin:3px 0">رادار العملات الرقمية</h2><div class="small muted">أسعار بث مباشر من سوق Binance الفوري مقابل USDT</div></div>
+  <div class="status"><i id="cryptoDot" class="live-dot off"></i><span id="cryptoStatus">جارٍ الاتصال ببث الأسعار...</span></div>
+ </div>
+ <div class="crypto-grid" id="cryptoGrid">
+  <div class="coin-card">Bitcoin <div class="muted small">بانتظار بث السعر</div></div>
+  <div class="coin-card">Ethereum <div class="muted small">بانتظار بث السعر</div></div>
+  <div class="coin-card">Solana <div class="muted small">بانتظار بث السعر</div></div>
+  <div class="coin-card">XRP <div class="muted small">بانتظار بث السعر</div></div>
+  <div class="coin-card">BNB <div class="muted small">بانتظار بث السعر</div></div>
+  <div class="coin-card">Dogecoin <div class="muted small">بانتظار بث السعر</div></div>
+  <div class="coin-card">Cardano <div class="muted small">بانتظار بث السعر</div></div>
+ </div>
+ <div class="crypto-foot">الموجة تعرض تغير السعر المرصود خلال آخر 30 ثانية، واللون يوضح الزخم القصير فقط؛ لا يمثل ذلك توقعاً مؤكداً أو توصية شراء/بيع. نسبة التغير بجانب السعر تخص آخر 24 ساعة. بيانات العملات مستقلة عن أسعار الأسهم السعودية.</div>
+</section>
+
 <div class="columns">
  <main>
   <section class="panel">
@@ -91,6 +130,26 @@ function order(side){if(!selectedQuote||selectedQuote.symbol!==$('symbol').value
 function renderPortfolio(){let positions=Object.entries(portfolio.holdings||{}),marketValue=0;const holdingHtml=positions.map(([symbol,h])=>{const q=lastQuoteBySymbol[symbol];const value=q?Number(q.price)*h.quantity:null;if(value!==null)marketValue+=value;return '<div class="holding"><div><b>'+esc(symbol)+'</b><div class="small muted">'+esc(h.name)+' · '+integer(h.quantity)+' سهم</div></div><div class="gold">'+(value===null?'السعر غير محمل':money(value)+' ر.س')+'</div></div>';}).join('');$('holdings').innerHTML=holdingHtml||'<div class="empty">لا توجد مراكز حتى الآن.</div>';$('cash').textContent=money(portfolio.cash);$('equity').textContent=money(portfolio.cash+marketValue);$('trades').innerHTML=(portfolio.trades||[]).slice(0,6).map(t=>'<div class="holding"><div><b class="'+(t.side==='buy'?'positive':'negative')+'">'+(t.side==='buy'?'شراء':'بيع')+' '+esc(t.symbol)+'</b><div class="small muted">'+integer(t.qty)+' سهم · '+fmtTime(t.at)+'</div></div><div>'+money(t.price)+' ر.س</div></div>').join('')||'<div class="empty">لا توجد عمليات.</div>';}
 $('refreshSummary').addEventListener('click',loadSummary);$('searchBtn').addEventListener('click',()=>loadCompanies(true));$('refreshList').addEventListener('click',()=>loadCompanies(true));$('search').addEventListener('keydown',e=>{if(e.key==='Enter')loadCompanies(true);});$('sector').addEventListener('change',()=>loadCompanies(true));$('prev').addEventListener('click',()=>{offset=Math.max(0,offset-limit);loadCompanies();});$('next').addEventListener('click',()=>{if(offset+limit<total){offset+=limit;loadCompanies();}});$('companies').addEventListener('click',e=>{const tr=e.target.closest('tr[data-symbol]');if(!tr)return;selectedSymbol=tr.dataset.symbol;$('symbol').value=selectedSymbol;document.querySelectorAll('tr.selected').forEach(x=>x.classList.remove('selected'));tr.classList.add('selected');getQuote();});$('quoteBtn').addEventListener('click',getQuote);$('signalBtn').addEventListener('click',()=>runAnalysis('signal'));$('backtestBtn').addEventListener('click',()=>runAnalysis('backtest'));$('buyBtn').addEventListener('click',()=>order('buy'));$('sellBtn').addEventListener('click',()=>order('sell'));$('resetPortfolio').addEventListener('click',()=>{if(confirm('هل تريد إعادة ضبط المحفظة الافتراضية إلى 10,000 ريال وحذف سجل عملياتها من هذا المتصفح؟')){portfolio={cash:10000,holdings:{},trades:[],quotes:{}};lastQuoteBySymbol={};savePortfolio();$('orderHint').textContent='تمت إعادة ضبط المحاكاة المحلية.';}}); 
 (async()=>{await Promise.all([loadHealth(),loadSummary(),loadReadiness(),loadSectors()]);await loadCompanies(true);renderPortfolio();})(); 
+
+/* Live crypto radar: public Binance spot ticker streams; no order or account permissions. */
+const cryptoAssets=[
+ {id:'BTCUSDT',name:'Bitcoin',symbol:'BTC'},
+ {id:'ETHUSDT',name:'Ethereum',symbol:'ETH'},
+ {id:'SOLUSDT',name:'Solana',symbol:'SOL'},
+ {id:'XRPUSDT',name:'XRP',symbol:'XRP'},
+ {id:'BNBUSDT',name:'BNB',symbol:'BNB'},
+ {id:'DOGEUSDT',name:'Dogecoin',symbol:'DOGE'},
+ {id:'ADAUSDT',name:'Cardano',symbol:'ADA'}
+];
+const cryptoHistory={};let cryptoSocket=null,cryptoRetry=1000,cryptoRetryTimer=null;
+function cryptoMoney(v){const n=Number(v);if(!Number.isFinite(n))return '—';return n.toLocaleString('en-US',{maximumFractionDigits:n>=100?2:n>=1?4:7});}
+function cryptoCard(a){return '<article class="coin-card" id="coin-'+a.symbol+'"><div class="coin-top"><div><div class="coin-name">'+a.name+'</div><div class="coin-symbol">'+a.symbol+'/USDT</div></div><span class="coin-change" id="chg-'+a.symbol+'">—</span></div><div class="coin-price" id="price-'+a.symbol+'">—</div><svg class="coin-wave flat" id="wave-'+a.symbol+'" viewBox="0 0 240 45" preserveAspectRatio="none" aria-label="موجة السعر"><polyline points="0,23 240,23"/></svg><div class="coin-momentum"><span id="mom-'+a.symbol+'">بانتظار الحركة</span><span class="wave-tag flat" id="tag-'+a.symbol+'">—</span></div><div class="small muted" style="margin-top:7px">أعلى 24س: <span id="high-'+a.symbol+'">—</span> · أدنى 24س: <span id="low-'+a.symbol+'">—</span></div></article>';}
+function renderCryptoCards(){$('cryptoGrid').innerHTML=cryptoAssets.map(cryptoCard).join('');}
+function cryptoUpdate(d){const a=cryptoAssets.find(x=>x.id===d.s);if(!a)return;const price=Number(d.c);if(!Number.isFinite(price)||price<=0)return;const now=Date.now();const h=cryptoHistory[a.symbol]||(cryptoHistory[a.symbol]=[]);h.push({t:now,p:price});while(h.length&&now-h[0].t>35000)h.shift();const old=h.find(x=>now-x.t>=25000)||h[0];const momentum=old&&old.p?((price/old.p)-1)*100:0;const cls=momentum>0.05?'up':momentum< -0.05?'down':'flat';const label=cls==='up'?'زخم صاعد':cls==='down'?'زخم هابط':'حركة جانبية';const pct=Number(d.P||0);$('price-'+a.symbol).textContent=cryptoMoney(price)+' USDT';$('chg-'+a.symbol).textContent=(pct>=0?'+':'')+pct.toFixed(2)+'% · 24س';$('chg-'+a.symbol).className='coin-change '+(pct>=0?'positive':'negative');$('high-'+a.symbol).textContent=cryptoMoney(d.h);$('low-'+a.symbol).textContent=cryptoMoney(d.l);$('mom-'+a.symbol).textContent='الزخم 30ث: '+(momentum>=0?'+':'')+momentum.toFixed(3)+'%';$('tag-'+a.symbol).textContent=label;$('tag-'+a.symbol).className='wave-tag '+cls;const svg=$('wave-'+a.symbol);svg.setAttribute('class','coin-wave '+cls);const vals=h.map(x=>x.p),min=Math.min(...vals),max=Math.max(...vals),span=max-min||Math.max(price*0.0001,0.0000001);const pts=vals.map((v,i)=>((i/(Math.max(vals.length-1,1))*236)+2).toFixed(1)+','+(40-((v-min)/span*34)).toFixed(1)).join(' ');svg.innerHTML='<polyline points="'+pts+'"/>';}
+function cryptoConnect(){if(cryptoRetryTimer)clearTimeout(cryptoRetryTimer);const streams=cryptoAssets.map(a=>a.id.toLowerCase()+'@ticker').join('/');try{cryptoSocket=new WebSocket('wss://stream.binance.com:9443/stream?streams='+streams);}catch(e){cryptoScheduleReconnect();return;}cryptoSocket.onopen=()=>{cryptoRetry=1000;$('cryptoStatus').textContent='متصل · بث مباشر';$('cryptoDot').classList.remove('off');};cryptoSocket.onmessage=e=>{try{const msg=JSON.parse(e.data);if(msg.data)cryptoUpdate(msg.data);}catch(err){}};cryptoSocket.onerror=()=>{if(cryptoSocket)cryptoSocket.close();};cryptoSocket.onclose=()=>{ $('cryptoStatus').textContent='انقطع الاتصال · إعادة المحاولة';$('cryptoDot').classList.add('off');cryptoScheduleReconnect();};}
+function cryptoScheduleReconnect(){if(cryptoRetryTimer)clearTimeout(cryptoRetryTimer);cryptoRetryTimer=setTimeout(cryptoConnect,cryptoRetry);cryptoRetry=Math.min(cryptoRetry*2,30000);}
+renderCryptoCards();cryptoConnect();
+
 </script>
 </body>
 </html>
