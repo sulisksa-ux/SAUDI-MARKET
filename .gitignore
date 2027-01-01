@@ -225,3 +225,8 @@ __marimo__/
 # Local secrets and environment files
 .env*
 !.env.example
+
+# Local encrypted PostgreSQL backups
+backups/
+*.dump
+*.dump.enc

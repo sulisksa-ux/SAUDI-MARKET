@@ -19,9 +19,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
           pip install -r backend/requirements-dev.txt
-      - name: Compile backend
-        working-directory: backend
-        run: python -m py_compile main.py
+      - name: Compile backend and backup utility
+        run: |
+          python -m py_compile backend/main.py scripts/backup_supabase.py
+      - name: Install backup encryption dependency
+        run: pip install -r scripts/requirements-backup.txt
       - name: Run tests
         working-directory: backend
         run: pytest -q
