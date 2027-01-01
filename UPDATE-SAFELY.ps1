@@ -1,6 +1,8 @@
-$ErrorActionPreference = "Stop"
+param(
+    [string]$ProjectRoot = "C:\\Users\\user\\Desktop\\SAUDI-MARKET"
+)
 
-$ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ErrorActionPreference = "Stop"
 Set-Location $ProjectRoot
 
 function Assert-LastExitCode([string]$Action) {
