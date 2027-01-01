@@ -36,12 +36,12 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:11px;bor
 <div id="paging" class="toolbar"></div>
 </section>
 <section class="panel"><h2>اختبار مزود البيانات</h2>
-<div class="toolbar"><input id="symbol" value="2222" aria-label="رمز السهم"><button onclick="getQuote()">جلب سعر سهم</button><button onclick="getSummary()">ملخص السوق</button></div>
+<div class="toolbar"><input id="symbol" value="2222" aria-label="رمز السهم"><button onclick="getQuote()">جلب سعر سهم</button><button onclick="getSummary()">ملخص السوق</button><button onclick="getHistory()">البيانات التاريخية</button><button onclick="getFinancials()">القوائم المالية</button><button onclick="getRatios()">النسب المالية</button></div>
 <pre id="result">لم يتم تنفيذ أي طلب بعد.</pre></section>
 <section class="panel"><h2>حالة التحليل</h2><div id="readiness" class="muted">جارٍ التحميل...</div></section>
 </div>
 <script>
-const api='http://127.0.0.1:8093';let offset=0,limit=50;
+const api='';let offset=0,limit=50;
 async function load(){
  try{let r=await fetch(api+'/health');let d=await r.json();document.getElementById('api').innerHTML='<span class="ok">يعمل</span>';document.getElementById('db').innerHTML='<span class="ok">'+d.database+'</span>';}
  catch(e){document.getElementById('api').innerHTML='<span class="warn">غير متصل</span>';document.getElementById('db').textContent='غير متاح';}
@@ -55,5 +55,8 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function request(path){let el=document.getElementById('result');el.textContent='جارٍ الاتصال...';try{let r=await fetch(api+path);let d=await r.json();el.textContent=JSON.stringify(d,null,2);}catch(e){el.textContent='تعذر الاتصال: '+e.message;}}
 function getQuote(){request('/api/provider/quote/'+encodeURIComponent(document.getElementById('symbol').value.trim()));}
 function getSummary(){request('/api/provider/market-summary');}
+function getHistory(){request('/api/provider/historical/'+encodeURIComponent(document.getElementById('symbol').value.trim())+'?interval=1d&limit=100');}
+function getFinancials(){request('/api/provider/financials/'+encodeURIComponent(document.getElementById('symbol').value.trim()));}
+function getRatios(){request('/api/provider/ratios/'+encodeURIComponent(document.getElementById('symbol').value.trim()));}
 load();
 </script></body></html>
