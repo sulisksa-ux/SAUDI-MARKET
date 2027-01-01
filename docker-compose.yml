@@ -1,0 +1,56 @@
+name: saudi-market
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: saudi_market_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-saudi_market}
+      POSTGRES_USER: ${POSTGRES_USER:-saudi_market}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TZ: Asia/Riyadh
+    volumes:
+      - saudi_market_db_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-saudi_market} -d ${POSTGRES_DB:-saudi_market}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [saudi_market_net]
+
+  api:
+    build: ./backend
+    container_name: saudi_market_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-saudi_market}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-saudi_market}
+      SAHMK_API_KEY: ${SAHMK_API_KEY:-}
+      SAHMK_BASE_URL: ${SAHMK_BASE_URL:-https://api.sahmk.sa/api/v1}
+      COMPANY_IMPORT_TOKEN: ${COMPANY_IMPORT_TOKEN:-}
+      TZ: Asia/Riyadh
+    ports:
+      - "127.0.0.1:8093:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [saudi_market_net]
+
+  web:
+    image: nginx:alpine
+    container_name: saudi_market_web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8092:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on: [api]
+    networks: [saudi_market_net]
+
+volumes:
+  saudi_market_db_data:
+
+networks:
+  saudi_market_net:
+    driver: bridge
