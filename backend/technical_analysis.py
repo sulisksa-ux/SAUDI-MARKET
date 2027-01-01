@@ -105,12 +105,15 @@ def scan_latest(frame: pd.DataFrame, capital: float = 10_000) -> dict | None:
 
 
 def run_backtest(frame: pd.DataFrame, cost_per_side: float = 0.0018,
-                 last_bars: int | None = None) -> dict:
+                 last_bars: int | None = None,
+                 initial_capital: float = 10_000) -> dict:
     """Long-only close-confirmed strategy with next-open simulated fills.
 
     Stop is checked on daily close (not intraday touch); this limitation is
     disclosed in the returned metadata. No leverage or short selling.
     """
+    if not math.isfinite(initial_capital) or initial_capital <= 0:
+        raise AnalysisDataError("Initial capital must be greater than zero.")
     if not math.isfinite(cost_per_side) or cost_per_side < 0 or cost_per_side >= 0.1:
         raise AnalysisDataError("Transaction cost must be between 0 and 10% per side.")
     d = calculate_indicators(frame).dropna(subset=["sma200", "atr14", "prior_high20", "rsi14"])
@@ -121,7 +124,7 @@ def run_backtest(frame: pd.DataFrame, cost_per_side: float = 0.0018,
     if len(d) < 2:
         raise AnalysisDataError("Insufficient valid bars for backtesting.")
 
-    cash, units, stop = 1.0, 0.0, None
+    cash, units, stop = float(initial_capital), 0.0, None
     pending = None
     pending_atr = None
     trades = 0
@@ -154,10 +157,17 @@ def run_backtest(frame: pd.DataFrame, cost_per_side: float = 0.0018,
         equity.append(cash + units * float(row.close))
 
     curve = pd.Series(equity, index=d.index, dtype=float)
-    peak = curve.cummax().clip(lower=1.0)
+    peak = curve.cummax().clip(lower=float(initial_capital))
+    final_position_value = units * float(d["close"].iloc[-1])
+    final_equity = cash + final_position_value
     buy_hold = float(d["close"].iloc[-1] / d["close"].iloc[0] - 1) * 100
     return {
-        "return_pct": round(float((curve.iloc[-1] - 1) * 100), 2),
+        "initial_capital": round(float(initial_capital), 2),
+        "final_equity": round(float(final_equity), 2),
+        "cash_balance": round(float(cash), 2),
+        "position_value": round(float(final_position_value), 2),
+        "profit_loss": round(float(final_equity - initial_capital), 2),
+        "return_pct": round(float((final_equity / initial_capital - 1) * 100), 2),
         "max_drawdown_pct": round(float((curve / peak - 1).min() * 100), 2),
         "trades": trades,
         "buy_hold_pct": round(buy_hold, 2),
