@@ -27,7 +27,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-saudi_market}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-saudi_market}
       SAHMK_API_KEY: ${SAHMK_API_KEY:-}
-      SAHMK_BASE_URL: ${SAHMK_BASE_URL:-https://api.sahmk.sa/api/v1}
+      SAHMK_BASE_URL: https://api.sahmk.sa/api/v1
       COMPANY_IMPORT_TOKEN: ${COMPANY_IMPORT_TOKEN:-}
       TZ: Asia/Riyadh
     ports:
@@ -50,7 +50,6 @@ services:
 
 volumes:
   saudi_market_db_data:
-    name: saudi_market_db_data
 
 networks:
   saudi_market_net:
