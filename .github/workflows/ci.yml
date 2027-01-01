@@ -26,4 +26,6 @@ jobs:
         working-directory: backend
         run: pytest -q
       - name: Validate Compose configuration
-        run: docker compose config --quiet
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
