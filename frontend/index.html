@@ -1,64 +1,96 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1727">
 <title>المحلل الذكي للأسهم السعودية</title>
 <style>
-:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif;background:#0b1220;color:#e8eef8}
-body{margin:0;padding:24px}.wrap{max-width:1180px;margin:auto}
-header,.panel{background:#121d30;border:1px solid #263750;border-radius:16px;padding:20px;margin-bottom:16px}
-h1{margin:0 0 8px;font-size:25px}.muted{color:#9fb0c8}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.stat{background:#0d1728;border-radius:12px;padding:15px}.stat b{display:block;font-size:20px;margin-top:8px}
-button{background:#167d68;color:white;border:0;border-radius:9px;padding:10px 15px;cursor:pointer;font-size:14px}
-input,select{background:#0b1220;border:1px solid #344963;color:white;padding:10px;border-radius:9px;margin:4px}
-table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:11px;border-bottom:1px solid #263750;text-align:right}th{color:#9fb0c8}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#09111e;padding:14px;border-radius:10px;direction:ltr;text-align:left}
-.ok{color:#65d6a5}.warn{color:#f3c66b}.small{font-size:12px}
-</style></head>
-<body><div class="wrap">
-<header><div class="muted">SAUDI MARKET INTELLIGENCE · TASI</div><h1>المحلل الذكي للأسهم السعودية</h1>
-<div class="muted">منصة محلية للتحليل فقط — لا تنفذ أوامر شراء أو بيع.</div></header>
-<div class="grid">
-<div class="stat">حالة الخادم<b id="api">جارٍ الفحص...</b></div>
-<div class="stat">قاعدة البيانات<b id="db">جارٍ الفحص...</b></div>
-<div class="stat">شركات السوق الرئيسي<b id="count">—</b></div>
-<div class="stat">مفتاح مزود البيانات<b id="key">جارٍ الفحص...</b></div>
-</div>
-<section class="panel"><h2>دليل شركات السوق الرئيسي</h2>
-<div class="toolbar">
-<input id="q" placeholder="ابحث بالاسم أو الرمز..." aria-label="بحث الشركات">
-<select id="sector"><option value="">كل القطاعات</option></select>
-<button onclick="loadCompanies()">بحث</button>
-<button onclick="loadCompanies(true)">تحديث القائمة</button>
-</div>
-<div class="small muted" id="catalogNote">القائمة تُحمّل من قاعدة البيانات المحلية. أضف ملف CSV الرسمي لتعبئة القائمة الكاملة.</div>
-<div style="overflow:auto"><table><thead><tr><th>الرمز</th><th>اسم الشركة</th><th>القطاع</th><th>السوق</th><th>الحالة</th></tr></thead><tbody id="companies"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
-<div id="paging" class="toolbar"></div>
+:root{color-scheme:dark;--bg:#081321;--panel:#101f31;--panel2:#14263b;--line:#263b52;--text:#edf4fb;--muted:#91a5ba;--green:#28c58a;--red:#f07878;--gold:#e9bd68;--blue:#70a9ef}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#081321,#0c1c2d 55%,#0a1726);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.55}
+.wrap{max-width:1440px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:20px}.brand h1{margin:4px 0;font-size:27px}.eyebrow,.muted,.hint{color:var(--muted)}.eyebrow{font-size:12px;letter-spacing:1px}.status{border:1px solid var(--line);border-radius:30px;padding:8px 13px;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:7px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.stat,.panel{background:linear-gradient(150deg,var(--panel),#0e1b2b);border:1px solid var(--line);border-radius:15px}.stat{padding:16px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:5px;font-variant-numeric:tabular-nums}.panel{padding:18px;margin:14px 0}.panel h2{font-size:17px;margin:0 0 14px}.marketline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.marketline strong{font-size:30px}.positive{color:var(--green)}.negative{color:var(--red)}.gold{color:var(--gold)}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}
+input,select{background:#091625;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:40px;font:inherit}input{min-width:170px}button{background:#1d4163;color:white;border:1px solid #315a7e;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}button:hover{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#176b52;border-color:#278b6c}.danger{background:#6d3037;border-color:#9c4850}.subtle{background:#15273a}.small{font-size:12px}.notice{background:#17283a;border:1px solid #334a60;border-radius:10px;padding:11px 13px;color:#c1d0df;font-size:12px;margin:10px 0}
+.columns{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:11px 9px;border-bottom:1px solid #23374c;text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:500;font-size:12px}tbody tr:hover{background:#15283c}tbody tr.selected{background:#17334b}.symbol{font-weight:bold;color:#9ec8ff}.pricebox{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.mini{background:#0a1828;border:1px solid var(--line);border-radius:10px;padding:11px}.mini span{display:block;color:var(--muted);font-size:11px}.mini b{display:block;margin-top:3px;font-size:16px}.orderrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.orderrow input{width:110px;min-width:90px}.holding{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #23374c}.empty{color:var(--muted);padding:16px;text-align:center}.foot{color:var(--muted);font-size:11px;text-align:center;padding:16px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:12px}.grid{gap:8px}.stat{padding:12px}.stat strong{font-size:19px}.brand h1{font-size:22px}.pricebox{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="eyebrow">SAUDI MARKET INTELLIGENCE · TASI</div><h1>المحلل الذكي للأسهم السعودية</h1><div class="muted small">متابعة السوق والمحفظة الافتراضية — لا يتم تنفيذ أوامر حقيقية</div></div>
+ <div class="status"><i class="dot"></i><span id="connection">جارٍ فحص الاتصال</span></div>
+</header>
+<section class="grid">
+ <div class="stat"><span>مؤشر تاسي</span><strong id="tasi">—</strong><span id="tasiChange">بانتظار بيانات السوق</span></div>
+ <div class="stat"><span>قيمة التداول</span><strong id="marketValue">—</strong><span>ريال سعودي</span></div>
+ <div class="stat"><span>حجم التداول</span><strong id="marketVolume">—</strong><span>سهم</span></div>
+ <div class="stat"><span>الأسهم المرتفعة / المنخفضة</span><strong id="breadth">—</strong><span id="marketTime">وقت التحديث —</span></div>
 </section>
-<section class="panel"><h2>اختبار مزود البيانات</h2>
-<div class="toolbar"><input id="symbol" value="2222" aria-label="رمز السهم"><button onclick="getQuote()">جلب سعر سهم</button><button onclick="getSummary()">ملخص السوق</button><button onclick="getHistory()">البيانات التاريخية</button><button onclick="getFinancials()">القوائم المالية</button><button onclick="getRatios()">النسب المالية</button><button onclick="getSignal()">فحص الإشارة الفنية</button><button onclick="getBacktest()">اختبار تاريخي</button></div>
-<pre id="result">لم يتم تنفيذ أي طلب بعد.</pre></section>
-<section class="panel"><h2>حالة التحليل</h2><div id="readiness" class="muted">جارٍ التحميل...</div></section>
+<div class="toolbar" style="justify-content:flex-start"><button class="subtle" id="refreshSummary">تحديث ملخص السوق</button><span class="small muted">يتم جلب ملخص واحد عند الطلب، دون تحديث تلقائي متكرر.</span></div><div class="notice" id="delayNotice">يتم عرض حالة تأخير البيانات كما يحددها مزود السوق.</div>
+<div class="columns">
+ <main>
+  <section class="panel">
+   <div class="toolbar" style="justify-content:space-between"><h2>أسهم السوق الرئيسي</h2><span class="small muted" id="companyCount">—</span></div>
+   <div class="toolbar">
+    <input id="search" placeholder="ابحث بالاسم أو الرمز" aria-label="بحث الشركات">
+    <select id="sector"><option value="">كل القطاعات</option></select>
+    <button id="searchBtn">بحث</button><button class="subtle" id="refreshList">تحديث القائمة</button>
+   </div>
+   <div class="tablewrap"><table><thead><tr><th>الرمز</th><th>الشركة</th><th>القطاع</th><th>حالة الإدراج</th><th>السعر</th><th>التغير</th></tr></thead><tbody id="companies"><tr><td colspan="6" class="empty">جارٍ تحميل الشركات...</td></tr></tbody></table></div>
+   <div class="toolbar" style="justify-content:space-between"><span class="small muted" id="pageInfo"></span><div><button class="subtle" id="prev">السابق</button> <button class="subtle" id="next">التالي</button></div></div>
+   <div class="hint small">اختر سهماً من القائمة لعرض سعره من المزود. لا يتم إرسال طلب سعر لكل الأسهم تلقائياً لتجنب استهلاك حد API.</div>
+  </section>
+  <section class="panel">
+   <h2>السهم المحدد</h2>
+   <div class="toolbar"><input id="symbol" value="1010" aria-label="رمز السهم"><button class="primary" id="quoteBtn">جلب السعر</button><button class="subtle" id="signalBtn">فحص الإشارة الفنية</button><button class="subtle" id="backtestBtn">الاختبار التاريخي</button></div>
+   <div id="quoteState" class="muted small">اختر سهماً ثم اضغط جلب السعر.</div>
+   <div id="quoteDetails"></div>
+   <pre id="analysisResult" style="white-space:pre-wrap;overflow:auto;direction:ltr;text-align:left;background:#091625;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:280px">نتائج التحليل ستظهر هنا.</pre>
+  </section>
+ </main>
+ <aside>
+  <section class="panel">
+   <h2>المحفظة الافتراضية</h2>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin:0">
+    <div class="stat"><span>الرصيد النقدي</span><strong id="cash">10,000</strong><span>ريال</span></div>
+    <div class="stat"><span>قيمة المحفظة</span><strong id="equity">10,000</strong><span>ريال</span></div>
+   </div>
+   <div class="toolbar"><button class="subtle" id="resetPortfolio">إعادة ضبط المحفظة</button></div>
+   <div class="notice">محاكاة محلية داخل هذا المتصفح فقط. سعر التنفيذ الافتراضي هو آخر سعر جلبته يدوياً، وقد يكون متأخراً. لا تمثل هذه المحاكاة تداولاً فعلياً.</div>
+   <div class="orderrow"><input id="quantity" type="number" min="1" step="1" value="10" aria-label="الكمية"><button class="primary" id="buyBtn">شراء افتراضي</button><button class="danger" id="sellBtn">بيع افتراضي</button></div>
+   <div class="small muted" id="orderHint">اجلب سعر السهم أولاً لتفعيل المحاكاة.</div>
+   <h2 style="margin-top:18px">المراكز المفتوحة</h2><div id="holdings"><div class="empty">لا توجد مراكز حتى الآن.</div></div>
+   <h2 style="margin-top:18px">آخر العمليات الافتراضية</h2><div id="trades"><div class="empty">لا توجد عمليات.</div></div>
+  </section>
+  <section class="panel">
+   <h2>جاهزية التحليل الفني</h2><div id="readiness" class="muted small">جارٍ التحقق...</div>
+   <div class="notice">يتطلب التحليل الفني الموثوق 200 شمعة يومية مكتملة على الأقل لكل سهم. لن تظهر إشارة عند غياب البيانات.</div>
+  </section>
+ </aside>
+</div>
+<div class="foot">مصدر الأسعار: مزود البيانات المتصل بحسابك · تحقق من الترخيص والتأخير قبل الاعتماد على البيانات · المنصة للتحليل والمحاكاة فقط.</div>
 </div>
 <script>
-const api='';let offset=0,limit=50;
-async function load(){
- try{let r=await fetch(api+'/health');let d=await r.json();document.getElementById('api').innerHTML='<span class="ok">يعمل</span>';document.getElementById('db').innerHTML='<span class="ok">'+d.database+'</span>';}
- catch(e){document.getElementById('api').innerHTML='<span class="warn">غير متصل</span>';document.getElementById('db').textContent='غير متاح';}
- try{let r=await fetch(api+'/api/config/status');let d=await r.json();document.getElementById('key').textContent=d.api_key_configured?'مضاف':'غير مضاف';}catch(e){}
- try{let r=await fetch(api+'/api/analysis/readiness');let d=await r.json();document.getElementById('count').textContent=d.main_market_companies_loaded;document.getElementById('readiness').textContent=d.message;}catch(e){}
- await loadSectors();await loadCompanies();
-}
-async function loadSectors(){try{let r=await fetch(api+'/api/sectors');let d=await r.json();let el=document.getElementById('sector');el.innerHTML='<option value="">كل القطاعات</option>'+d.items.map(x=>`<option>${esc(x.sector)}</option>`).join('');}catch(e){}}
-async function loadCompanies(reset=false){if(reset)offset=0;let q=encodeURIComponent(document.getElementById('q').value.trim()),s=encodeURIComponent(document.getElementById('sector').value);let r=await fetch(`${api}/api/companies?q=${q}&sector=${s}&limit=${limit}&offset=${offset}`);let d=await r.json();document.getElementById('count').textContent=d.total;let body=document.getElementById('companies');body.innerHTML=d.items.length?d.items.map(x=>`<tr><td>${esc(x.symbol)}</td><td>${esc(x.name_ar||x.name_en||'—')}</td><td>${esc(x.sector||'—')}</td><td>${esc(x.market)}</td><td>${esc(x.listing_status)}</td></tr>`).join(''):'<tr><td colspan="5">لا توجد شركات مطابقة. أضف ملف القائمة الرسمي.</td></tr>';document.getElementById('paging').innerHTML=`<span class="muted">إجمالي النتائج: ${d.total}</span><button ${offset===0?'disabled':''} onclick="offset=Math.max(0,offset-limit);loadCompanies()">السابق</button><button ${offset+limit>=d.total?'disabled':''} onclick="offset+=limit;loadCompanies()">التالي</button>`;}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function request(path){let el=document.getElementById('result');el.textContent='جارٍ الاتصال...';try{let r=await fetch(api+path);let d=await r.json();el.textContent=JSON.stringify(d,null,2);}catch(e){el.textContent='تعذر الاتصال: '+e.message;}}
-function getQuote(){request('/api/provider/quote/'+encodeURIComponent(document.getElementById('symbol').value.trim()));}
-function getSummary(){request('/api/provider/market-summary');}
-function getHistory(){request('/api/provider/historical/'+encodeURIComponent(document.getElementById('symbol').value.trim())+'?interval=1d&limit=100');}
-function getFinancials(){request('/api/provider/financials/'+encodeURIComponent(document.getElementById('symbol').value.trim()));}
-function getRatios(){request('/api/provider/ratios/'+encodeURIComponent(document.getElementById('symbol').value.trim()));}
-function getSignal(){request('/api/analysis/signals/'+encodeURIComponent(document.getElementById('symbol').value.trim())+'?capital=10000');}
-function getBacktest(){request('/api/analysis/backtest/'+encodeURIComponent(document.getElementById('symbol').value.trim())+'?limit=2000&cost_bps=18');}
-load();
-</script></body></html>
+const $=id=>document.getElementById(id);const money=v=>Number(v||0).toLocaleString('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2});const integer=v=>Number(v||0).toLocaleString('ar-SA');const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fmtTime=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'});};
+let offset=0,limit=50,total=0,selectedQuote=null,selectedSymbol='1010';
+let portfolio=loadPortfolio();
+let lastQuoteBySymbol=portfolio.quotes||{};
+function loadPortfolio(){try{const p=JSON.parse(localStorage.getItem('saudiMarketPaperPortfolio')||'null');if(p&&Number.isFinite(p.cash)&&p.holdings&&Array.isArray(p.trades))return p;}catch(e){}return {cash:10000,holdings:{},trades:[]};}
+function savePortfolio(){try{localStorage.setItem('saudiMarketPaperPortfolio',JSON.stringify(portfolio));}catch(e){$('orderHint').textContent='تعذر حفظ المحفظة في هذا المتصفح.';}renderPortfolio();}
+async function api(path){const r=await fetch(path,{headers:{Accept:'application/json'}});let d;try{d=await r.json();}catch(e){d={detail:'استجابة غير مفهومة من الخادم'};}if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d;}
+async function loadHealth(){try{const d=await api('/health');$('connection').textContent=d.database==='connected'?'الخادم وقاعدة البيانات يعملان':'قاعدة البيانات غير متصلة';}catch(e){$('connection').textContent='الخادم غير متصل';}}
+async function loadSummary(){try{const d=await api('/api/provider/market-summary?index=TASI');$('tasi').textContent=money(d.index_value);const ch=Number(d.index_change||0),pct=Number(d.index_change_percent||0);$('tasiChange').textContent=(ch>=0?'+':'')+money(ch)+' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%)';$('tasiChange').className=ch>=0?'positive':'negative';$('marketValue').textContent=money(d.value);$('marketVolume').textContent=integer(d.total_volume);$('breadth').textContent=integer(d.advancing)+' / '+integer(d.declining);$('marketTime').textContent='آخر تحديث: '+fmtTime(d.timestamp);$('delayNotice').textContent=d.is_delayed?'تنبيه: بيانات ملخص السوق متأخرة بحسب المزود. آخر تحديث: '+fmtTime(d.timestamp):'حالة المزود: البيانات غير موسومة بأنها متأخرة. آخر تحديث: '+fmtTime(d.timestamp);}catch(e){$('delayNotice').textContent='تعذر جلب ملخص السوق: '+e.message;}}
+async function loadReadiness(){try{const d=await api('/api/analysis/readiness');$('readiness').innerHTML='محرك التحليل: '+esc(d.technical_engine)+'<br>شركات السوق الرئيسي: '+integer(d.main_market_companies_loaded)+'<br>سجلات الأسعار التاريخية: '+integer(d.historical_price_rows)+'<br>الاتصال بوسيط: غير متصل<br>تنفيذ التداول: معطل<br><br>'+esc(d.message);}catch(e){$('readiness').textContent='تعذر قراءة حالة التحليل: '+e.message;}}
+async function loadSectors(){try{const d=await api('/api/sectors');$('sector').innerHTML='<option value="">كل القطاعات</option>'+(d.items||[]).map(x=>'<option value="'+esc(x.sector)+'">'+esc(x.sector)+'</option>').join('');}catch(e){}}
+function likelyMojibake(s){return /[ÃÂØÙÐÑ]/.test(String(s||''));}
+async function loadCompanies(reset=false){if(reset)offset=0;const q=encodeURIComponent($('search').value.trim()),sector=encodeURIComponent($('sector').value);$('companies').innerHTML='<tr><td colspan="6" class="empty">جارٍ تحميل الشركات...</td></tr>';try{const d=await api('/api/companies?market=Main%20Market&q='+q+'&sector='+sector+'&limit='+limit+'&offset='+offset);total=d.total||0;$('companyCount').textContent=integer(total)+' شركة';$('pageInfo').textContent='عرض '+(total?offset+1:0)+' إلى '+Math.min(offset+limit,total)+' من '+total;$('prev').disabled=offset===0;$('next').disabled=offset+limit>=total;const items=d.items||[];$('companies').innerHTML=items.length?items.map(x=>{const bad=likelyMojibake(x.name_ar);const name=bad?(x.name_en||x.name_ar): (x.name_ar||x.name_en||'—');return '<tr data-symbol="'+esc(x.symbol)+'" class="'+(x.symbol===selectedSymbol?'selected':'')+'"><td class="symbol">'+esc(x.symbol)+'</td><td>'+esc(name)+'</td><td>'+esc(likelyMojibake(x.sector)?'غير مصنف':(x.sector||'—'))+'</td><td>'+esc(x.listing_status||'—')+'</td><td id="p-'+esc(x.symbol)+'">—</td><td id="c-'+esc(x.symbol)+'">—</td></tr>';}).join(''):'<tr><td colspan="6" class="empty">لا توجد نتائج.</td></tr>';}catch(e){$('companies').innerHTML='<tr><td colspan="6" class="empty">تعذر تحميل القائمة: '+esc(e.message)+'</td></tr>';}}
+async function getQuote(){const symbol=$('symbol').value.trim();if(!/^\d{4,5}$/.test(symbol)){$('quoteState').textContent='أدخل رمز سهم صحيحاً.';return;}selectedSymbol=symbol;$('quoteState').textContent='جارٍ جلب السعر من المزود...';$('quoteDetails').innerHTML='';try{const d=await api('/api/provider/quote/'+encodeURIComponent(symbol));selectedQuote=d;lastQuoteBySymbol[symbol]=d;portfolio.quotes=lastQuoteBySymbol;savePortfolio();const ch=Number(d.change||0),pct=Number(d.change_percent||0);$('quoteState').textContent=(d.name_ar||d.name_en||'السهم '+symbol)+' · '+(d.is_delayed?'سعر متأخر':'حالة التأخير غير معلنة')+' · '+fmtTime(d.updated_at);$('quoteDetails').innerHTML='<div class="marketline"><strong>'+money(d.price)+'</strong><span class="'+(ch>=0?'positive':'negative')+'">'+(ch>=0?'+':'')+money(ch)+' ('+pct.toFixed(2)+'%)</span></div><div class="pricebox">'+[['الافتتاح',d.open],['الأعلى',d.high],['الأدنى',d.low],['الإغلاق السابق',d.previous_close],['الحجم',integer(d.volume)],['قيمة التداول',money(d.value)]].map(x=>'<div class="mini"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>';const row=document.querySelector('tr[data-symbol="'+CSS.escape(symbol)+'"]');if(row){row.classList.add('selected');$('p-'+symbol).textContent=money(d.price);$('c-'+symbol).textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';}$('orderHint').textContent='سعر المحاكاة: '+money(d.price)+' ريال · '+(d.is_delayed?'متأخر':'راجع توقيت المزود');renderPortfolio();}catch(e){selectedQuote=null;$('quoteState').textContent='تعذر جلب السعر: '+e.message;$('orderHint').textContent='لا يمكن تنفيذ محاكاة دون سعر مسترجع.';}}
+async function runAnalysis(kind){const symbol=$('symbol').value.trim();$('analysisResult').textContent='جارٍ تنفيذ الطلب...';try{const path=kind==='signal'?'/api/analysis/signals/'+encodeURIComponent(symbol)+'?capital=10000':'/api/analysis/backtest/'+encodeURIComponent(symbol)+'?limit=2000&cost_bps=18';const d=await api(path);$('analysisResult').textContent=JSON.stringify(d,null,2);}catch(e){$('analysisResult').textContent='التحليل غير متاح: '+e.message+'\nلن يتم إنشاء بيانات بديلة أو افتراض إشارة.';}}
+function order(side){if(!selectedQuote||selectedQuote.symbol!==$('symbol').value.trim()){ $('orderHint').textContent='اجلب سعر السهم المحدد أولاً.';return;}const qty=Number($('quantity').value),price=Number(selectedQuote.price),symbol=selectedQuote.symbol;if(!Number.isInteger(qty)||qty<=0||!Number.isFinite(price)||price<=0){$('orderHint').textContent='تحقق من الكمية والسعر.';return;}const holding=portfolio.holdings[symbol]||{quantity:0,name:selectedQuote.name_ar||selectedQuote.name_en||symbol};if(side==='buy'){const cost=qty*price;if(cost>portfolio.cash){$('orderHint').textContent='الرصيد النقدي غير كافٍ.';return;}portfolio.cash-=cost;holding.quantity+=qty;holding.name=selectedQuote.name_ar||selectedQuote.name_en||symbol;portfolio.holdings[symbol]=holding;}else{if(qty>holding.quantity){$('orderHint').textContent='الكمية المراد بيعها أكبر من الكمية المملوكة.';return;}portfolio.cash+=qty*price;holding.quantity-=qty;if(holding.quantity===0)delete portfolio.holdings[symbol];else portfolio.holdings[symbol]=holding;}portfolio.trades.unshift({side,symbol,qty,price,at:new Date().toISOString()});portfolio.trades=portfolio.trades.slice(0,15);savePortfolio();$('orderHint').textContent=(side==='buy'?'شراء':'بيع')+' افتراضي تم محلياً عند '+money(price)+' ريال. لا يوجد إرسال إلى وسيط.';}
+function renderPortfolio(){let positions=Object.entries(portfolio.holdings||{}),marketValue=0;const holdingHtml=positions.map(([symbol,h])=>{const q=lastQuoteBySymbol[symbol];const value=q?Number(q.price)*h.quantity:null;if(value!==null)marketValue+=value;return '<div class="holding"><div><b>'+esc(symbol)+'</b><div class="small muted">'+esc(h.name)+' · '+integer(h.quantity)+' سهم</div></div><div class="gold">'+(value===null?'السعر غير محمل':money(value)+' ر.س')+'</div></div>';}).join('');$('holdings').innerHTML=holdingHtml||'<div class="empty">لا توجد مراكز حتى الآن.</div>';$('cash').textContent=money(portfolio.cash);$('equity').textContent=money(portfolio.cash+marketValue);$('trades').innerHTML=(portfolio.trades||[]).slice(0,6).map(t=>'<div class="holding"><div><b class="'+(t.side==='buy'?'positive':'negative')+'">'+(t.side==='buy'?'شراء':'بيع')+' '+esc(t.symbol)+'</b><div class="small muted">'+integer(t.qty)+' سهم · '+fmtTime(t.at)+'</div></div><div>'+money(t.price)+' ر.س</div></div>').join('')||'<div class="empty">لا توجد عمليات.</div>';}
+$('refreshSummary').addEventListener('click',loadSummary);$('searchBtn').addEventListener('click',()=>loadCompanies(true));$('refreshList').addEventListener('click',()=>loadCompanies(true));$('search').addEventListener('keydown',e=>{if(e.key==='Enter')loadCompanies(true);});$('sector').addEventListener('change',()=>loadCompanies(true));$('prev').addEventListener('click',()=>{offset=Math.max(0,offset-limit);loadCompanies();});$('next').addEventListener('click',()=>{if(offset+limit<total){offset+=limit;loadCompanies();}});$('companies').addEventListener('click',e=>{const tr=e.target.closest('tr[data-symbol]');if(!tr)return;selectedSymbol=tr.dataset.symbol;$('symbol').value=selectedSymbol;document.querySelectorAll('tr.selected').forEach(x=>x.classList.remove('selected'));tr.classList.add('selected');getQuote();});$('quoteBtn').addEventListener('click',getQuote);$('signalBtn').addEventListener('click',()=>runAnalysis('signal'));$('backtestBtn').addEventListener('click',()=>runAnalysis('backtest'));$('buyBtn').addEventListener('click',()=>order('buy'));$('sellBtn').addEventListener('click',()=>order('sell'));$('resetPortfolio').addEventListener('click',()=>{if(confirm('هل تريد إعادة ضبط المحفظة الافتراضية إلى 10,000 ريال وحذف سجل عملياتها من هذا المتصفح؟')){portfolio={cash:10000,holdings:{},trades:[],quotes:{}};lastQuoteBySymbol={};savePortfolio();$('orderHint').textContent='تمت إعادة ضبط المحاكاة المحلية.';}}); 
+(async()=>{await Promise.all([loadHealth(),loadSummary(),loadReadiness(),loadSectors()]);await loadCompanies(true);renderPortfolio();})(); 
+</script>
+</body>
+</html>
