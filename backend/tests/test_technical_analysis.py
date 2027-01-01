@@ -64,3 +64,46 @@ def test_scan_requires_sufficient_history():
     frame = prepare_ohlcv(sample_bars(100).to_dict("records"))
     with pytest.raises(AnalysisDataError):
         scan_latest(frame)
+
+
+
+def random_market_bars(n=900, seed=1):
+    returns = np.random.default_rng(seed).normal(0.0006, 0.015, n)
+    close = 100 * np.exp(np.cumsum(returns))
+    open_ = np.r_[close[0], close[:-1]]
+    return pd.DataFrame({
+        "open": open_,
+        "high": np.maximum(open_, close) * 1.01,
+        "low": np.minimum(open_, close) * 0.99,
+        "close": close,
+    }, index=pd.date_range("2022-01-01", periods=n))
+
+
+def test_no_lookahead_indicators_are_prefix_stable():
+    frame = random_market_bars()
+    short = calculate_indicators(frame.iloc[:600])
+    full = calculate_indicators(frame)
+    pd.testing.assert_series_equal(
+        short["buy_signal"],
+        full["buy_signal"].iloc[:600],
+    )
+
+
+def test_transaction_costs_reduce_strategy_return():
+    frame = random_market_bars()
+    free = run_backtest(frame, cost_per_side=0)
+    charged = run_backtest(frame, cost_per_side=0.01)
+    assert free["trades"] > 0
+    assert charged["return_pct"] < free["return_pct"]
+
+
+def test_recent_backtest_window_is_applied_after_indicator_warmup():
+    frame = random_market_bars()
+    result = run_backtest(frame, cost_per_side=0.002, last_bars=300)
+    assert result["bars"] == 300
+    assert result["trades"] >= 0
+
+
+def test_position_weight_caps_at_maximum():
+    from technical_analysis import MAX_POSITION_WEIGHT
+    assert position_weight(100, 0.001) == MAX_POSITION_WEIGHT
