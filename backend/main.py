@@ -9,6 +9,7 @@ from fastapi.encoders import jsonable_encoder
 from psycopg.rows import dict_row
 from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Header
 from fastapi.middleware.cors import CORSMiddleware
+from validation import validate_symbol
 
 app = FastAPI(
     title="Saudi Market API",
@@ -209,11 +210,6 @@ def provider_call(method_name: str, *args, **kwargs):
         if exc.status_code == 404:
             raise HTTPException(status_code=404, detail="The requested market data was not found.")
         raise HTTPException(status_code=502, detail="SAHMK provider request failed.")
-
-
-def validate_symbol(symbol: str):
-    if not symbol.isdigit() or len(symbol) > 6:
-        raise HTTPException(status_code=400, detail="Use a numeric Saudi Exchange symbol, e.g. 2222.")
 
 
 @app.get("/api/provider/quote/{symbol}")
