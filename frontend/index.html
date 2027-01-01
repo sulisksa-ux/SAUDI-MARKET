@@ -36,7 +36,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:11px;bor
 <div id="paging" class="toolbar"></div>
 </section>
 <section class="panel"><h2>اختبار مزود البيانات</h2>
-<div class="toolbar"><input id="symbol" value="2222" aria-label="رمز السهم"><button onclick="getQuote()">جلب سعر سهم</button><button onclick="getSummary()">ملخص السوق</button><button onclick="getHistory()">البيانات التاريخية</button><button onclick="getFinancials()">القوائم المالية</button><button onclick="getRatios()">النسب المالية</button></div>
+<div class="toolbar"><input id="symbol" value="2222" aria-label="رمز السهم"><button onclick="getQuote()">جلب سعر سهم</button><button onclick="getSummary()">ملخص السوق</button><button onclick="getHistory()">البيانات التاريخية</button><button onclick="getFinancials()">القوائم المالية</button><button onclick="getRatios()">النسب المالية</button><button onclick="getSignal()">فحص الإشارة الفنية</button><button onclick="getBacktest()">اختبار تاريخي</button></div>
 <pre id="result">لم يتم تنفيذ أي طلب بعد.</pre></section>
 <section class="panel"><h2>حالة التحليل</h2><div id="readiness" class="muted">جارٍ التحميل...</div></section>
 </div>
@@ -58,5 +58,7 @@ function getSummary(){request('/api/provider/market-summary');}
 function getHistory(){request('/api/provider/historical/'+encodeURIComponent(document.getElementById('symbol').value.trim())+'?interval=1d&limit=100');}
 function getFinancials(){request('/api/provider/financials/'+encodeURIComponent(document.getElementById('symbol').value.trim()));}
 function getRatios(){request('/api/provider/ratios/'+encodeURIComponent(document.getElementById('symbol').value.trim()));}
+function getSignal(){request('/api/analysis/signals/'+encodeURIComponent(document.getElementById('symbol').value.trim())+'?capital=10000');}
+function getBacktest(){request('/api/analysis/backtest/'+encodeURIComponent(document.getElementById('symbol').value.trim())+'?limit=2000&cost_bps=18');}
 load();
 </script></body></html>

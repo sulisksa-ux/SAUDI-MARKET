@@ -10,6 +10,7 @@ from psycopg.rows import dict_row
 from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Header
 from fastapi.middleware.cors import CORSMiddleware
 from validation import validate_symbol
+from technical_analysis import AnalysisDataError, prepare_ohlcv, scan_latest, run_backtest
 
 app = FastAPI(
     title="Saudi Market API",
@@ -391,12 +392,74 @@ def analysis_readiness():
             cur.execute("SELECT COUNT(*) FROM daily_prices")
             price_rows = cur.fetchone()[0]
     return {
-        "technical_engine": "historical_data_required",
+        "technical_engine": "enabled",
         "main_market_companies_loaded": company_count,
         "historical_price_rows": price_rows,
         "historical_data": "SAHMK historical endpoint available; daily local sync is admin-protected",
         "financial_statements": "SAHMK endpoint available; plan-gated",
         "broker_connection": "not_connected",
         "trading_execution": False,
-        "message": "Historical OHLCV data is required before technical indicators can be calculated reliably."
+        "message": "The technical engine is available. Sync at least 200 completed daily OHLCV bars for each symbol before analysis."
+    }
+
+
+
+def load_local_ohlcv(symbol: str, limit: int):
+    """Read locally stored daily OHLCV; never call an alternate data vendor."""
+    with db_connect() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute("""
+                SELECT trade_date, open, high, low, close, volume
+                FROM (
+                    SELECT trade_date, open, high, low, close, volume
+                    FROM daily_prices
+                    WHERE symbol=%s AND open IS NOT NULL AND high IS NOT NULL
+                      AND low IS NOT NULL AND close IS NOT NULL
+                    ORDER BY trade_date DESC
+                    LIMIT %s
+                ) recent
+                ORDER BY trade_date ASC
+            """, (symbol, limit))
+            return cur.fetchall()
+
+
+@app.get("/api/analysis/signals/{symbol}")
+def technical_signal(symbol: str, capital: float = Query(default=10000, gt=0, le=100000000)):
+    """Scan the latest completed locally stored daily bar; analysis only."""
+    validate_symbol(symbol)
+    rows = load_local_ohlcv(symbol, 2000)
+    try:
+        frame = prepare_ohlcv(rows)
+        result = scan_latest(frame, capital=capital)
+    except AnalysisDataError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {
+        "symbol": symbol,
+        "signal": result,
+        "bars_available": len(frame),
+        "source": "local_daily_prices",
+        "execution": False,
+        "disclaimer": "Research signal only; not a recommendation or order."
+    }
+
+
+@app.get("/api/analysis/backtest/{symbol}")
+def technical_backtest(
+    symbol: str,
+    limit: int = Query(default=2000, ge=250, le=2000),
+    cost_bps: float = Query(default=18, ge=0, le=500),
+):
+    """Run a historical simulation on local daily bars; no broker interaction."""
+    validate_symbol(symbol)
+    rows = load_local_ohlcv(symbol, limit)
+    try:
+        frame = prepare_ohlcv(rows)
+        result = run_backtest(frame, cost_per_side=cost_bps / 10000)
+    except AnalysisDataError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {
+        "symbol": symbol,
+        "source": "local_daily_prices",
+        "result": result,
+        "execution": False
     }
